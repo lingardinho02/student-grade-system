@@ -1,0 +1,16 @@
+{% extends "student_app/base.html" %}
+{% block title %}{{ page_title }} | 학생 성적 관리{% endblock %}
+{% block content %}
+<div class="section-heading"><div><div class="eyebrow">COURSE MANAGEMENT</div><h1>{{ page_title }}</h1><p>과목을 추가하면 기존 모든 학생의 성적표에 자동으로 반영됩니다.</p></div></div>
+<form method="post" class="form-card">
+    {% csrf_token %}
+    {% for field in form %}
+    <div class="mb-3">
+        <label class="form-label">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+    </div>
+    {% endfor %}
+    <div class="form-actions"><a href="{% url 'subject_list' %}" class="btn btn-outline-secondary">취소</a><button type="submit" class="btn btn-primary">과목 저장</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "student_app/base.html" %}
+{% block title %}수강과목 관리 | 학생 성적 관리{% endblock %}
+{% block content %}
+<div class="section-heading">
+    <div><div class="eyebrow">COURSE MANAGEMENT</div><h1>수강과목 관리</h1><p>과목을 추가하거나 상세 정보를 확인하고 삭제할 수 있습니다.</p></div>
+    <a href="{% url 'subject_create' %}" class="btn btn-primary">＋ 과목 추가</a>
+</div>
+<div class="subject-grid">
+{% for subject in subjects %}
+    <article class="subject-card">
+        <div class="subject-icon">📘</div>
+        <h2>{{ subject.name }}</h2>
+        <p>담당교수 · {{ subject.professor }}</p>
+        <p>교재 · {{ subject.textbook }}</p>
+        <p>수업시간 · {{ subject.class_time }}</p>
+        <div class="subject-actions">
+            <a class="btn btn-sm btn-outline-primary" href="{% url 'subject_detail' subject.id %}">View</a>
+            <form method="post" action="{% url 'subject_delete' subject.id %}" onsubmit="return confirm('과목과 모든 학생의 해당 성적을 삭제할까요?');">
+                {% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+            </form>
+        </div>
+    </article>
+{% empty %}
+    <p>등록된 과목이 없습니다.</p>
+{% endfor %}
+</div>
+{% endblock %}

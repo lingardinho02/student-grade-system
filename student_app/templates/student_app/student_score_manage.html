@@ -1,0 +1,108 @@
+
+{% extends "student_app/base.html" %}
+{% block title %}{{ student.name }} 성적 수정 | 학생 성적 관리{% endblock %}
+
+{% block content %}
+<div class="section-heading">
+    <div>
+        <div class="eyebrow">SCORE MANAGEMENT</div>
+        <h1>{{ student.name }} 학생 성적 수정</h1>
+        <p>과목별 점수를 입력하고 저장할 수 있습니다.</p>
+    </div>
+    <a href="{% url 'student_search' %}" class="btn btn-outline-secondary">
+        검색 결과로
+    </a>
+</div>
+
+<div class="profile-card">
+    <div class="profile-avatar">{{ student.name|slice:":1" }}</div>
+    <div class="profile-main">
+        <h2>{{ student.name }}</h2>
+        <span>{{ student.student_id }}</span>
+    </div>
+    <div class="profile-facts">
+        <div>
+            <small>학과</small>
+            <strong>{{ student.department }}</strong>
+        </div>
+        <div>
+            <small>성별</small>
+            <strong>{{ student.gender }}</strong>
+        </div>
+    </div>
+</div>
+
+<div class="section-heading mt-4">
+    <div>
+        <h2>과목별 성적</h2>
+        <p>점수는 0~100 사이로 입력하세요. 비워 두면 미입력으로 저장됩니다.</p>
+    </div>
+</div>
+
+<div class="table-card">
+    <form method="post">
+        {% csrf_token %}
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>과목</th>
+                        <th>현재 점수</th>
+                        <th>수정할 점수</th>
+                        <th>전체 과목 평균</th>
+                        <th>학생 학점</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in scores %}
+                    <tr>
+                        <td><strong>{{ item.subject.name }}</strong></td>
+                        <td>
+                            {% if item.score != None %}
+                                {{ item.score }}점
+                            {% else %}
+                                미입력
+                            {% endif %}
+                        </td>
+                        <td>
+                            <input type="number"
+                                   name="score_{{ item.id }}"
+                                   min="0" max="100"
+                                   value="{{ item.score|default_if_none:'' }}"
+                                   placeholder="0~100"
+                                   class="form-control">
+                        </td>
+                        <td>
+                            {% if item.subject.average_score != None %}
+                                {{ item.subject.average_score }}점
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="grade-pill grade-{{ item.grade }}">
+                                {{ item.grade }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-4">
+                            등록된 과목이 없습니다.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="form-actions p-3">
+            <a href="{% url 'student_search' %}"
+               class="btn btn-outline-secondary">취소</a>
+            <button type="submit" class="btn btn-primary">
+                전체 성적 저장
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,87 @@
+
+{% extends "student_app/base.html" %}
+{% block title %}학생정보 관리 | 학생 성적 관리{% endblock %}
+
+{% block content %}
+<div class="section-heading">
+    <div>
+        <div class="eyebrow">STUDENT MANAGEMENT</div>
+        <h1>학생정보 관리</h1>
+        <p>기존 학생의 기본정보를 검색하고 성적과 기본정보를 수정합니다.</p>
+    </div>
+
+
+</div>
+
+<div class="form-card">
+    <h2>학생 검색</h2>
+    <p>검색할 항목만 입력하세요. 비워 둔 항목은 검색 조건에서 제외됩니다.</p>
+
+    <form method="get">
+        {% for field in form %}
+        <div class="mb-3">
+            <label class="form-label">{{ field.label }}</label>
+            {{ field }}
+        </div>
+        {% endfor %}
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">검색</button>
+            <a href="{% url 'student_search' %}" class="btn btn-outline-secondary">초기화</a>
+        </div>
+    </form>
+</div>
+
+{% if searched %}
+<div class="section-heading mt-4">
+    <div>
+        <h2>검색 결과</h2>
+        <p>{{ results|length }}명의 학생이 검색되었습니다.</p>
+    </div>
+</div>
+
+<div class="table-card">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>학번</th>
+                    <th>이름</th>
+                    <th>학과</th>
+                    <th>성별</th>
+                    <th>성적 관리</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in results %}
+                <tr>
+                    <td>{{ item.student_id }}</td>
+                    <td><strong>{{ item.name }}</strong></td>
+                    <td>{{ item.department }}</td>
+                    <td>{{ item.gender }}</td>
+                    <td>
+                        <a class="btn btn-sm btn-outline-secondary"
+                           href="{% url 'student_edit' item.id %}">
+                            기본정보 수정
+                        </a>
+
+                        <a class="btn btn-sm btn-primary"
+                           href="{% url 'student_score_manage' item.id %}">
+                            성적 수정
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center py-4">
+                        검색 결과가 없습니다.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

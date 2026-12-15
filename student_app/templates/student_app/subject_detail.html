@@ -1,0 +1,15 @@
+{% extends "student_app/base.html" %}
+{% block title %}{{ subject.name }} | 과목 상세{% endblock %}
+{% block content %}
+<div class="section-heading"><div><div class="eyebrow">COURSE DETAIL</div><h1>{{ subject.name }}</h1><p>과목 상세 정보</p></div><a href="{% url 'subject_list' %}" class="btn btn-outline-secondary">과목 목록</a></div>
+<div class="form-card detail-card">
+    <dl class="detail-list">
+        <div><dt>과목명</dt><dd>{{ subject.name }}</dd></div>
+        <div><dt>담당교수</dt><dd>{{ subject.professor }}</dd></div>
+        <div><dt>교재명</dt><dd>{{ subject.textbook }}</dd></div>
+        <div><dt>수업시간</dt><dd>{{ subject.class_time }}</dd></div>
+        <div><dt>전체 학생 평균</dt><dd>{% if subject.average_score != None %}{{ subject.average_score }}점{% else %}아직 점수 없음{% endif %}</dd></div>
+        <div><dt>평균 학점</dt><dd>{{ subject.grade }}</dd></div>
+    </dl>
+</div>
+{% endblock %}

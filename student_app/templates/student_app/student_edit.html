@@ -1,0 +1,52 @@
+
+{% extends "student_app/base.html" %}
+
+{% block title %}{{ student.name }} 기본정보 수정 | 학생 성적 관리{% endblock %}
+
+{% block content %}
+
+<div class="section-heading">
+    <div>
+        <div class="eyebrow">STUDENT INFORMATION</div>
+        <h1>{{ student.name }} 학생 기본정보 수정</h1>
+        <p>학번, 이름, 학과, 성별을 수정할 수 있습니다.</p>
+    </div>
+
+    <a href="{% url 'student_search' %}" class="btn btn-outline-secondary">
+        검색 결과로
+    </a>
+</div>
+
+<div class="form-card">
+    <h2>학생 기본정보</h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% for field in form %}
+        <div class="mb-3">
+            <label class="form-label">{{ field.label }}</label>
+            {{ field }}
+
+            {% if field.errors %}
+                <div class="text-danger small">
+                    {{ field.errors }}
+                </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <div class="form-actions">
+            <a href="{% url 'student_search' %}"
+               class="btn btn-outline-secondary">
+                취소
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                기본정보 저장
+            </button>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

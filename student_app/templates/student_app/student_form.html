@@ -1,0 +1,30 @@
+{% extends "student_app/base.html" %}
+{% block title %}학생 등록 | 학생 성적 관리{% endblock %}
+{% block content %}
+<div class="section-heading"><div><div class="eyebrow">NEW STUDENT</div><h1>학생정보 관리</h1><p>기본 정보와 각 과목의 성적을 입력하세요.</p></div></div>
+<form method="post" class="form-card">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <h2>기본 정보</h2>
+    <div class="form-grid">
+        {% for field in form %}
+        <div class="mb-3">
+            <label class="form-label">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        {% endfor %}
+    </div>
+    <h2 class="mt-3">과목별 성적</h2>
+    <p class="text-secondary small">아직 점수가 없다면 비워 두세요. 과목은 나중에 과목관리에서 추가할 수 있습니다.</p>
+    <div class="form-grid">
+        {% for subject in subjects %}
+        <div class="mb-3">
+            <label class="form-label">{{ subject.name }}</label>
+            <input class="form-control" type="number" name="score_{{ subject.id }}" min="0" max="100" placeholder="0~100점 (선택)">
+        </div>
+        {% endfor %}
+    </div>
+    <div class="form-actions"><a href="{% url 'student_search' %}" class="btn btn-outline-secondary">취소</a><button type="submit" class="btn btn-primary">학생 등록</button></div>
+</form>
+{% endblock %}
