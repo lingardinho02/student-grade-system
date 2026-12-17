@@ -13,12 +13,11 @@ logger = logging.getLogger("student_app")
 
 
 def student_list(request):
-    """첫 화면: 학생 목록과 시스템 요약을 표시한다."""
+    """첫 화면: 학생 목록을 표시한다."""
     students = Student.objects.all()
     return render(request, "student_app/student_list.html", {
         "students": students,
-        "student_count": students.count(),
-        "subject_count": Subject.objects.count(),
+       
     })
 
 
@@ -39,57 +38,6 @@ def student_detail(request, student_id):
         "show_scores": show_scores,
     })
 
-
-@transaction.atomic
-def student_create(request):
-    """신규 학생을 등록하고 모든 과목의 빈 성적 행을 만든다."""
-    subjects = Subject.objects.all()
-
-    if request.method == "POST":
-        form = StudentForm(request.POST)
-
-        if form.is_valid():
-            student = form.save()
-
-            for subject in subjects:
-                raw_score = request.POST.get(
-                    f"score_{subject.id}", ""
-                ).strip()
-
-                score_value = int(raw_score) if raw_score else None
-
-                if score_value is not None and not 0 <= score_value <= 100:
-                    form.add_error(
-                        None,
-                        f"{subject.name} 점수는 0~100 사이여야 합니다."
-                    )
-                    transaction.set_rollback(True)
-
-                    return render(request, "student_app/student_form.html", {
-                        "students": Student.objects.all(),
-                        "form": form,
-                        "subjects": subjects,
-                    })
-
-                Score.objects.create(
-                    student=student,
-                    subject=subject,
-                    score=score_value
-                )
-
-            logger.info("Student created: %s", student.student_id)
-            messages.success(request, f"{student.name} 학생이 등록되었습니다.")
-
-            return redirect("student_detail", student_id=student.id)
-
-    else:
-        form = StudentForm()
-
-    return render(request, "student_app/student_form.html", {
-        "students": Student.objects.all(),
-        "form": form,
-        "subjects": subjects,
-    })
 
 
 def student_search(request):
@@ -223,49 +171,6 @@ def student_score_manage(request, student_id):
         "student": student,
         "scores": scores,
     })
-
-
-@require_POST
-def score_update(request, score_id):
-    """기존 개별 성적 수정 기능을 유지한다."""
-    score_obj = get_object_or_404(Score, pk=score_id)
-    raw_score = request.POST.get("score", "").strip()
-
-    if raw_score == "":
-        score_obj.score = None
-    else:
-        try:
-            value = int(raw_score)
-        except ValueError:
-            messages.error(request, "점수는 숫자로 입력해야 합니다.")
-            return redirect(
-                reverse("student_detail", args=[score_obj.student_id])
-                + "?show_scores=1"
-            )
-
-        if not 0 <= value <= 100:
-            messages.error(request, "점수는 0점부터 100점까지 입력할 수 있습니다.")
-            return redirect(
-                reverse("student_detail", args=[score_obj.student_id])
-                + "?show_scores=1"
-            )
-
-        score_obj.score = value
-
-    score_obj.save()
-
-    logger.info(
-        "Score updated: student=%s subject=%s",
-        score_obj.student_id,
-        score_obj.subject_id
-    )
-
-    messages.success(request, "성적이 저장되었습니다.")
-
-    return redirect(
-        reverse("student_detail", args=[score_obj.student_id])
-        + "?show_scores=1"
-    )
 
 
 def subject_list(request):

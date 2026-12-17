@@ -6,7 +6,6 @@ urlpatterns = [
     path("", views.student_list, name="student_list"),
 
     # 학생 관리
-    path("students/add/", views.student_create, name="student_create"),
     path("students/search/", views.student_search, name="student_search"),
 
     # 학생 상세정보
@@ -28,13 +27,6 @@ urlpatterns = [
         "students/<int:student_id>/scores/manage/",
         views.student_score_manage,
         name="student_score_manage"
-    ),
-
-    # 개별 성적 수정
-    path(
-        "scores/<int:score_id>/update/",
-        views.score_update,
-        name="score_update"
     ),
 
     # 과목 관리
